@@ -9,7 +9,7 @@ import { tsDocToHiaDocument } from "@hia-doc/ts-doc-adapter";
 import { extractTsDoc } from "@hia-doc/ts-doc-extractor";
 import { tsDocToJsDocBridgeArtifact } from "@hia-doc/ts-jsdoc-bridge";
 import { createTsJsDocSourceMap } from "@hia-doc/ts-to-js-doc-source-map";
-import { createTypeScriptCoordinateProfile, decodeCoordinateSource } from "./coordinate-profile.mjs";
+import { COORDINATE_PROFILE_CONTRACT_VERSION, createTypeScriptCoordinateProfile, decodeCoordinateSource } from "./coordinate-profile.mjs";
 import {
   TSDOC_EXTRACTION_CONTRACT,
   TSDOC_EXTRACTION_CONTRACT_VERSION
@@ -346,7 +346,7 @@ async function processInput(input, request, index) {
     artifacts.push({
       ...artifact(`${artifactIdBase}-coordinate-profile`, "ordinary-source-map-coordinate-profile", coordinateProfilePath, "json", "application/json", request.profileIds),
       contract: "ordinary-source-map-coordinate-profile",
-      contractVersion: "0.1.0-draft"
+      contractVersion: COORDINATE_PROFILE_CONTRACT_VERSION
     });
   }
 

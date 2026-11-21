@@ -6,6 +6,12 @@
 import { createHash } from "node:crypto";
 import path from "node:path";
 
+/**
+ * @lang zh-CN 生产器写入的稳定坐标侧载身份；同一常量同时用于结果描述。
+ * @lang en Stable coordinate sidecar version emitted by the producer and its result descriptor.
+ */
+export const COORDINATE_PROFILE_CONTRACT_VERSION = "1.0.0";
+
 /** @lang zh-CN 与共享严格读取器一致的单件字节上限。 @lang en Per-artifact byte ceiling shared with the strict reader. */
 const ARTIFACT_LIMIT = 16 * 1024 * 1024;
 /** @lang zh-CN 与共享严格读取器一致的侧载字节上限。 @lang en Sidecar byte ceiling shared with the strict reader. */
@@ -33,7 +39,7 @@ export function decodeCoordinateSource(sourceBytes) {
  * @lang zh-CN 将同一源码快照与最终双图实际字节绑定，不把暂存路径或正文写进结果。
  * @lang en Bind one source snapshot to actual final bytes of both maps without writing staged paths or source text.
  * @param {object} input <lang><zh-CN>严格编译已核原始槽位、最终双图和主输入快照。</zh-CN><en>Verified raw slot, final maps and primary-input snapshot from strict compilation.</en></lang>
- * @returns {object} <lang><zh-CN>`ordinary-source-map-coordinate-profile@0.1.0-draft` 侧载。</zh-CN><en>`ordinary-source-map-coordinate-profile@0.1.0-draft` sidecar.</en></lang>
+ * @returns {object} <lang><zh-CN>`ordinary-source-map-coordinate-profile@1.0.0` 侧载。</zh-CN><en>`ordinary-source-map-coordinate-profile@0.1.0-draft` sidecar.</en></lang>
  * @throws {TypeError} <lang><zh-CN>内容、身份、隐私或限额证据不完整。</zh-CN><en>Incomplete byte, identity, privacy or size evidence.</en></lang>
  */
 export function createTypeScriptCoordinateProfile(input) {
@@ -107,7 +113,7 @@ export function createTypeScriptCoordinateProfile(input) {
   // <lang><zh-CN>两个地图身份和摘要分开签入，消费端必须对本次提供的两份实际字节各自复核。</zh-CN><en>Record identities and digests of both maps separately so consumers must recheck each set of supplied actual bytes.</en></lang>
   const profile = {
     contract: "ordinary-source-map-coordinate-profile",
-    contractVersion: "0.1.0-draft",
+    contractVersion: COORDINATE_PROFILE_CONTRACT_VERSION,
     id: `coordinate-profile:ts-js:input-${inputIndex + 1}`,
     ordinaryMap: { sourceMapId: sourceMapNode.id, artifactId: sourceMapNode.mapsFrom, digest: { algorithm: "sha256", value: sha256(ordinaryMapBytes) } },
     documentationMap: { id: documentationMap.id, contractVersion: "1.1.0", digest: { algorithm: "sha256", value: sha256(documentationMapBytes) } },

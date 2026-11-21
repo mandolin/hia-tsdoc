@@ -76,7 +76,7 @@ test("opt-in signs one exact TypeScript source slot from actual bytes", async ()
     const result = await runFixture(temporaryRoot, true);
     assert.equal(result.status, "success", JSON.stringify(result.diagnostics));
     const descriptor = result.artifacts.find((artifact) => artifact.kind === "ordinary-source-map-coordinate-profile");
-    assert.equal(descriptor?.contractVersion, "0.1.0-draft");
+    assert.equal(descriptor?.contractVersion, "1.0.0");
     const profilePath = path.join(outputDirectory, "calculator.coordinate-profile.json");
     const profileBytes = await fs.readFile(profilePath);
     const profile = JSON.parse(profileBytes.toString("utf8"));
@@ -125,7 +125,7 @@ test("CLI coordinate-profile flag enables the sidecar from config", async () => 
     assert.equal(cli.status, 0, cli.stderr);
     assert.match(cli.stdout, /TSDoc success/);
     const profile = JSON.parse(await fs.readFile(path.join(temporaryRoot, "out/calculator.coordinate-profile.json"), "utf8"));
-    assert.equal(profile.contractVersion, "0.1.0-draft");
+    assert.equal(profile.contractVersion, "1.0.0");
   } finally {
     await cleanup(temporaryRoot);
   }
