@@ -7,16 +7,28 @@
  * 本模块只消费调用方显式提供的元数据；绝不发现项目、读取源码/产物正文、执行目标命令或进行网络 I/O。
  */
 
-/** The versioned report identity for this optional host handoff. / 此可选宿主交接的版本化报告标识。 */
+/**
+ * @lang zh-CN Unicode 兼容宿主交接报告的契约标识。
+ * @lang en Contract identifier for the Unicode-compatible host handoff report.
+ */
 export const UNICODE_COMPATIBLE_TSDOC_HANDOFF_CONTRACT = "unicode-compatible-tsdoc-handoff";
 
-/** The draft version of the optional host handoff report. / 可选宿主交接报告的草案版本。 */
+/**
+ * @lang zh-CN 交接请求和报告使用的精确草案版本。
+ * @lang en Exact draft version used by handoff requests and reports.
+ */
 export const UNICODE_COMPATIBLE_TSDOC_HANDOFF_VERSION = "0.1.0-draft";
 
-/** The only portfolio family accepted by this narrowly-scoped evaluator. / 本受限评估器唯一接受的 portfolio family。 */
+/**
+ * @lang zh-CN 交接评估器支持的目标项目族。
+ * @lang en Target-project family supported by the handoff evaluator.
+ */
 export const UNICODE_COMPATIBLE_TARGET_FAMILY = "unicode-compatible";
 
-/** Stable diagnostics emitted without copying caller paths or source content. / 不复制调用方路径或源码内容的稳定诊断码。 */
+/**
+ * @lang zh-CN 交接校验的固定诊断码。返回的诊断省略调用方路径和源码内容。
+ * @lang en Fixed handoff validation codes. Returned diagnostics omit caller paths and source content.
+ */
 export const UNICODE_COMPATIBLE_TSDOC_HANDOFF_DIAGNOSTIC_CODES = Object.freeze([
   "TSDOC_UNICODE_HANDOFF_INVALID_REQUEST",
   "TSDOC_UNICODE_HANDOFF_UNSUPPORTED_FAMILY",
@@ -41,11 +53,10 @@ const REQUIRED_ARTIFACT_KINDS = Object.freeze([
 ]);
 
 /**
- * Evaluates public-safe TSDoc producer metadata for an optional Unicode-compatible host handoff.
- * 评估 public-safe TSDoc producer 元数据，以供可选的 Unicode-compatible 宿主交接。
- *
- * @param {unknown} request Explicit handoff evidence; source/artifact bodies are forbidden.
- * @returns {object} A versioned accepted/refused report with metadata-only diagnostics.
+ * @lang zh-CN 根据调用方的显式元数据判定 Unicode 兼容宿主交接。检查产物、链接、隐私策略和发布隔离。
+ * @lang en Evaluates a Unicode-compatible host handoff from explicit caller metadata. Checks artifacts, linkage, privacy policy and release isolation.
+ * @param {unknown} request <lang><zh-CN>调用方提供的版本化交接证据，包含元数据而无源码或产物正文。</zh-CN><en>Versioned handoff evidence supplied by the caller, containing metadata without source or artifact bodies.</en></lang>
+ * @returns {object} <lang><zh-CN>accepted 或 refused 报告。校验失败累积为元数据诊断。</zh-CN><en>Accepted or refused report. Validation failures accumulate as metadata diagnostics.</en></lang>
  */
 export function evaluateUnicodeCompatibleTsDocHandoff(request) {
   /** Diagnostics are accumulated instead of throwing so an owner receives a complete refusal. / 累积诊断而非抛出，以便 owner 获得完整拒绝结果。 */
@@ -490,7 +501,7 @@ function diagnostic(code, messageZh, messageEn) {
  * 判断 plain record，不接受 array 或 null。
  *
  * @param {unknown} value Candidate value.
- * @returns {value is Record<string, unknown>} Whether the value is a record.
+ * @returns {boolean} <lang><zh-CN>值是否为非空且非数组的对象。</zh-CN><en>Whether the value is a non-null, non-array object.</en></lang>
  */
 function isRecord(value) {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -501,7 +512,7 @@ function isRecord(value) {
  * 允许紧凑 stable ID，同时禁止空白和 path separator。
  *
  * @param {unknown} value Candidate identifier.
- * @returns {value is string} Whether the identifier is safe for report projection.
+ * @returns {boolean} <lang><zh-CN>标识是否符合报告投影的紧凑字符串规则。</zh-CN><en>Whether the identifier satisfies the report’s compact string rules.</en></lang>
  */
 function isStableIdentifier(value) {
   return typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$/u.test(value);
@@ -512,7 +523,7 @@ function isStableIdentifier(value) {
  * 接受紧凑 version label，但不解释 package semantics。
  *
  * @param {unknown} value Candidate version label.
- * @returns {value is string} Whether the version is safe for report projection.
+ * @returns {boolean} <lang><zh-CN>版本值是否符合报告投影的字符串规则。</zh-CN><en>Whether the version satisfies the report’s string rules.</en></lang>
  */
 function isVersionLabel(value) {
   return typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$/u.test(value);

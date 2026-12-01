@@ -51,8 +51,20 @@ export {
 } from "./unicode-compatible-owner-evidence-packet.mjs";
 import { TSDOC_CONFIG_SCHEMA_ID, TSDOC_CONFIG_SCHEMA_VERSION } from "./schema.mjs";
 
+/**
+ * @lang zh-CN 写入 TypeScript 文档生产结果的工具版本。
+ * @lang en Tool version recorded in TypeScript documentation producer results.
+ */
 export const TSDOC_RUNNER_VERSION = "0.1.3";
+/**
+ * @lang zh-CN 旧编译路径声明的单文件输入种类。独立项目运行器另行声明项目输入。
+ * @lang en Single-entry kinds declared by the legacy compiler path. The separate project runner declares project inputs.
+ */
 export const TSDOC_INPUT_KINDS = Object.freeze(["typescript-entry"]);
+/**
+ * @lang zh-CN 旧编译路径的可选产物种类。普通坐标侧载只有在显式启用且来源证据成立时才写入。
+ * @lang en Possible artifact kinds for the legacy compiler path. An ordinary-coordinate sidecar requires explicit opt-in and verified source evidence.
+ */
 export const TSDOC_OUTPUT_KINDS = Object.freeze([
   "generated-js",
   "ordinary-source-map",
@@ -72,12 +84,12 @@ const SAFE_ID_PATTERN = /^[a-z0-9][a-z0-9._-]*$/;
 const COORDINATE_ARTIFACT_LIMIT = 16 * 1024 * 1024;
 
 /**
- * 执行一次 TypeScript/TSDoc 文档构建，并返回标准 documentation producer result。
- * Runs one TypeScript/TSDoc documentation build and returns the standard documentation producer result.
- *
- * @param {object} request TSDoc runner request with absolute workspace/output directories.
- * @param {{ signal?: AbortSignal, reportProgress?: Function }} [context] Optional producer runtime context.
- * @returns {Promise<object>} Documentation producer result.
+ * @lang zh-CN 运行 TypeScript 文档构建并写入请求的输出目录。单文件路径可发射 JavaScript。项目模式只写文档及直接地图。
+ * @lang en Runs the TypeScript documentation build and writes to the requested output directory. The single-entry path can emit JavaScript. Project mode writes documentation and direct maps.
+ * @param {object} request <lang><zh-CN>含绝对工作区和输出目录的请求。只要出现项目输入，就交由项目运行器校验。</zh-CN><en>Request with absolute workspace and output directories. A project input selects validation by the project runner.</en></lang>
+ * @param {object} [context] <lang><zh-CN>可选的进度回调和中止信号。中止在输入之间检查。</zh-CN><en>Optional progress callback and abort signal. Cancellation is checked between inputs.</en></lang>
+ * @returns {Promise<object>} <lang><zh-CN>旧编译或项目生产结果。状态和工件清单反映实际完成的输入。</zh-CN><en>Legacy compilation or project result. Status and artifact lists reflect the inputs that completed.</en></lang>
+ * @throws {Error} <lang><zh-CN>请求校验或输出准备失败时拒绝。单个输入的处理失败写入结果诊断。</zh-CN><en>Rejects on request validation or output setup failure. Per-input failures are recorded as result diagnostics.</en></lang>
  */
 export async function runTsDoc(request, context = {}) {
   // <lang><zh-CN>只有显式项目输入才选择新内核；旧输入和默认配置继续走原编译路径。</zh-CN><en>Only explicit project inputs select the new core; legacy inputs and default configuration keep their original compilation path.</en></lang>
@@ -172,12 +184,12 @@ export async function runTsDocProject(request,context={}) {
 }
 
 /**
- * 读取 versioned TSDoc JSON config 并转成 runner request。
- * Loads a versioned TSDoc JSON config and converts it into a runner request.
- *
- * @param {string} configPath Config path relative to cwd or absolute.
- * @param {{ cwd?: string }} [options]
- * @returns {Promise<object>} Normalized runner request.
+ * @lang zh-CN 读取版本化 TypeScript JSON 配置并规范化运行请求。目录相对配置文件和工作区分别解析。
+ * @lang en Loads versioned TypeScript JSON and normalizes the runner request. Workspace and output paths resolve relative to the config and workspace respectively.
+ * @param {string} configPath <lang><zh-CN>JSON 文件的绝对路径或相对调用目录的路径。</zh-CN><en>JSON file path, absolute or relative to the invocation directory.</en></lang>
+ * @param {object} [options] <lang><zh-CN>可通过 cwd 覆写解析相对配置路径时使用的调用目录。</zh-CN><en>Use cwd to override the invocation directory for a relative config path.</en></lang>
+ * @returns {Promise<object>} <lang><zh-CN>规范化请求，默认输出目录为 dist/tsdoc。</zh-CN><en>Normalized request with dist/tsdoc as the default output directory.</en></lang>
+ * @throws {Error} <lang><zh-CN>文件读取、JSON 解析、版本或配置校验失败时拒绝。</zh-CN><en>Rejects on file read, JSON parsing, version or configuration validation failure.</en></lang>
  */
 export async function loadTsDocConfig(configPath, options = {}) {
   const absoluteConfigPath = path.resolve(options.cwd ?? process.cwd(), configPath);

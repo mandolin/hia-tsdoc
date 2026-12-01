@@ -9,23 +9,20 @@
  */
 
 /**
- * Neutral contract identifier for an optional owner-review evidence packet.
- * 可选 owner-review evidence packet 的中性 contract identifier。
+ * @lang zh-CN 供维护者审阅的可选证据包契约名。
+ * @lang en Contract name for the optional maintainer review evidence packet.
  */
 export const UNICODE_COMPATIBLE_OWNER_EVIDENCE_PACKET_CONTRACT = "unicode-compatible-owner-evidence-packet";
 
 /**
- * Initial draft contract version for the optional owner-review packet.
- * 可选 owner-review packet 的初始 draft contract version。
+ * @lang zh-CN 证据包的精确初始草案版本。
+ * @lang en Exact initial draft version of the evidence packet.
  */
 export const UNICODE_COMPATIBLE_OWNER_EVIDENCE_PACKET_VERSION = "0.1.0-draft";
 
 /**
- * Fixed public-safe diagnostics for packet validation failures.
- * packet validation failure 的固定 public-safe diagnostics。
- *
- * Messages are selected locally from this list and never interpolate caller report content, paths, or target state.
- * message 只从本表本地选取，绝不插入 caller report 内容、path 或 target state。
+ * @lang zh-CN 拒绝证据包时使用的固定诊断码。诊断文字不插入调用方报告、路径或目标状态。
+ * @lang en Fixed refusal codes for evidence packets. Messages do not interpolate caller reports, paths or target state.
  */
 export const UNICODE_COMPATIBLE_OWNER_EVIDENCE_PACKET_DIAGNOSTIC_CODES = Object.freeze([
   "UNICODE_OWNER_PACKET_ID_INVALID",

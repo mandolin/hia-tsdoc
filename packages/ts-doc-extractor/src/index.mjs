@@ -38,7 +38,11 @@ const HIA_TEXT_I18N_MODEL_VERSION = "0.2.0";
  * @lang zh-CN 从单个 TypeScript 源文件提取 TSDoc 草案；保守扫描器识别不同名顶层导出函数、类、接口和类型别名，包括同行声明。复杂语法、同名重载及合并仍不保证，且本函数不写文件。
  * @lang en Extracts a draft TSDoc artifact from one TypeScript file. The conservative scanner recognizes distinct-name top-level exported functions, classes, interfaces, and aliases, including same-line declarations. Complex syntax, same-name overloads, and merging remain unsupported; this function writes no files.
  * @param {string} source <lang><zh-CN>TypeScript 源码正文，换行将标准化，列数按 UTF-16 计算。</zh-CN><en>TypeScript source text, with normalized line endings and UTF-16 columns.</en></lang>
- * @param {{ path?: string, generatedJsPath?: string, sourcesContentPolicy?: string }} [options] <lang><zh-CN>安全相对源路径、可选生成产物路径与源码正文策略。</zh-CN><en>Safe relative source path, optional generated artifact path, and source-content policy.</en></lang>
+ * @param {object} [options] <lang><zh-CN>来源、生成产物与语言选项。</zh-CN><en>Source, generated-artifact and locale options.</en></lang>
+ * @param {string} [options.path] <lang><zh-CN>安全相对源路径，默认 input.ts。</zh-CN><en>Safe relative source path, defaulting to input.ts.</en></lang>
+ * @param {string} [options.generatedJsPath] <lang><zh-CN>可选的生成 JavaScript 工件路径。</zh-CN><en>Optional generated JavaScript artifact path.</en></lang>
+ * @param {string} [options.sourcesContentPolicy] <lang><zh-CN>来源内容策略。</zh-CN><en>Source-content policy.</en></lang>
+ * @param {string} [options.defaultLocale] <lang><zh-CN>默认语言，未提供有效值时使用英语。</zh-CN><en>Default locale, with English used when no valid value is supplied.</en></lang>
  * @returns {object} <lang><zh-CN>`hia-tsdoc-extraction` 草案工件；未写磁盘。</zh-CN><en>Draft `hia-tsdoc-extraction` artifact without writing to disk.</en></lang>
  * @throws {Error} <lang><zh-CN>源或生成产物路径不安全时抛错。</zh-CN><en>Throws when a source or generated artifact path is unsafe.</en></lang>
  */
@@ -150,11 +154,11 @@ export function extractTsDoc(source, options = {}) {
 }
 
 /**
- * Parses one raw TSDoc/JSDoc-style block comment into summary, tags and parser diagnostics.
- *
- * @lang zh-CN 将一个原始块注释解析为摘要、标签与 TSDoc parser 诊断；该函数不读取源码上下文。
- * @param {string} rawComment Raw block comment text, including delimiters.
- * @returns {{ summary: string | null, tags: object[], parserDiagnostics: object[] }} Parsed comment metadata.
+ * @lang zh-CN 把调用方提供的原始注释解析为摘要、字段语言、标签与 TSDoc 诊断。
+ * @lang en Parses the provided raw comment into a summary, field locales, tags and TSDoc diagnostics.
+ * @param {string} rawComment <lang><zh-CN>包含分隔符的原始文档注释。</zh-CN><en>Raw documentation comment with delimiters.</en></lang>
+ * @param {object} [options] <lang><zh-CN>默认语言覆写。未提供有效值时使用英语。</zh-CN><en>Optional default locale override. English is used when no valid value is supplied.</en></lang>
+ * @returns {object} <lang><zh-CN>注释元数据和解析诊断。语言字段存在时返回本地化描述。</zh-CN><en>Comment metadata and parser diagnostics, with a localized description when locale fields are present.</en></lang>
  */
 export function parseTSDocComment(rawComment, options = {}) {
   const text = String(rawComment);
@@ -232,7 +236,7 @@ function sourceOffsetPosition(lineStarts, offset) {
  * @lang zh-CN 在已支持的词法子集里收集顶层 export 与 TSDoc 块；复杂模板插值和正则语法不宣称完整解析。
  * @lang en Collects top-level exports and TSDoc blocks in the supported lexical subset without claiming full template-interpolation or regular-expression parsing.
  * @param {string} sourceText <lang><zh-CN>标准化源码，索引单位是 UTF-16。</zh-CN><en>Normalized source indexed in UTF-16 units.</en></lang>
- * @returns {{exportOffsets:number[],docComments:{start:number,end:number}[]}} <lang><zh-CN>候选顶层位置和真实文档注释位置。</zh-CN><en>Candidate top-level positions and actual documentation comment positions.</en></lang>
+ * @returns {{exportOffsets:Array<number>,docComments:Array<{start:number,end:number}>}} <lang><zh-CN>候选顶层位置和真实文档注释位置。</zh-CN><en>Candidate top-level positions and actual documentation comment positions.</en></lang>
  */
 function scanTopLevelExports(sourceText) {
   const exportOffsets = [];
@@ -590,7 +594,7 @@ function declarationRange(lines, startIndex, startColumn, declaration, nextStart
  * @lang en Attaches only the real TSDoc block immediately preceding this export, so a later same-line item cannot inherit the first comment.
  * @param {string} sourceText <lang><zh-CN>标准化源码。</zh-CN><en>Normalized source.</en></lang>
  * @param {number[]} lineStarts <lang><zh-CN>UTF-16 行起点。</zh-CN><en>UTF-16 line starts.</en></lang>
- * @param {{start:number,end:number}[]} docComments <lang><zh-CN>词法扫描器确认的文档块。</zh-CN><en>Document blocks verified by the lexical scanner.</en></lang>
+ * @param {Array<{start:number,end:number}>} docComments <lang><zh-CN>词法扫描器确认的文档块。</zh-CN><en>Document blocks verified by the lexical scanner.</en></lang>
  * @param {number} declarationOffset <lang><zh-CN>当前导出起始绝对偏移。</zh-CN><en>Absolute offset of the current export.</en></lang>
  * @param {object} options <lang><zh-CN>本地化解析选项。</zh-CN><en>Localization parse options.</en></lang>
  * @returns {object | null} <lang><zh-CN>真实附着注释或空值。</zh-CN><en>Actually attached comment or null.</en></lang>
