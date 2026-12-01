@@ -30,6 +30,35 @@ This workspace now includes the first TypeScript -> JavaScript generated-source 
 
 API Extractor and TypeDoc are not P1 runtime dependencies. They remain P2 bridge candidates.
 
+## Project mode with generic and array types
+
+From a source checkout, install the workspace dependencies with `npm ci`.
+For an example, save this type as `src/index.ts` in the checkout:
+
+```ts
+/**
+ * @lang zh-CN 只读的计划及步骤。
+ * @lang en A read-only plan and its steps.
+ */
+export type Plan = Readonly<{ steps: readonly { id: string }[] }>;
+```
+
+```sh
+node packages/tsdoc-runner/src/cli.mjs --project --extraction-version 0.4.0-draft --out-dir dist/tsdoc-project src/index.ts
+```
+
+The extraction and bridge use `0.4.0-draft`. The output keeps the generic
+target and arguments, readonly operand, array element and member structure.
+It includes a HIA document and a direct documentation source map
+(`doc-source-map@1.1.0`). This mode preserves source syntax without evaluating
+utility types or emitting JavaScript or an ordinary JavaScript map.
+Without `--extraction-version`, project mode still uses `0.2.0-draft`.
+See [generic and array wrappers](packages/tsdoc-runner/README.md#generic-and-array-wrappers)
+for the API and supported syntax.
+
+中文：从源码检出运行上例，显式选择 0.4 项目提取，保留泛型、数组与只读结构，
+并生成直接文档源码映射。默认仍为 0.2 项目格式，项目模式不会生成 JavaScript。
+
 ## Fixture
 
 The P1 fixture covers:
@@ -91,7 +120,12 @@ hia-tsdoc --config tsdoc.config.json
 
 ### Verified ordinary source-map coordinates (opt-in)
 
-Set `options.emitCoordinateProfile` to `true`, or pass `--coordinate-profile` to the CLI, to emit one `ordinary-source-map-coordinate-profile@0.1.0-draft` sidecar per TypeScript input. The sidecar binds the actual bytes of the final ordinary `.js.map`, `doc-source-map@1.1.0`, and the authorized primary TypeScript source. It declares a UTF-16 original-source slot only when the compiler map contains a segment for that slot. A consumer must still check the actual bytes and query each documentation reference; the sidecar alone does not make every symbol an exact anchor.
+Set `options.emitCoordinateProfile` to `true`, or pass `--coordinate-profile` to the CLI, to emit one `ordinary-source-map-coordinate-profile@1.0.0` sidecar per TypeScript input. The sidecar binds the actual bytes of the final ordinary `.js.map`, `doc-source-map@1.1.0`, and the authorized primary TypeScript source. It declares a UTF-16 original-source slot only when the compiler map contains a segment for that slot. A consumer must still check the actual bytes and query each documentation reference; the sidecar alone does not make every symbol an exact anchor. The
+[strict reader](https://github.com/mandolin/HIA-Documentation/blob/main/docs/ordinary-source-map-coordinate-profile.md)
+still accepts the exact `0.1.0-draft` identity. Regenerate both maps and the
+sidecar together from authorized source to migrate an existing build.
+
+中文：本模式写出 1.0.0 侧载。严格读取器继续读取原版 0.1.0-draft，迁移需用获授权的源码同轮重建双图和侧载。
 
 This mode requires `emitDocSourceMap: true`, `sourcesContentPolicy: "none"`, compiler config isolation (`ignoreConfig` enabled), a single valid UTF-8 source of at most 16 MiB, and an output directory inside the workspace. The runner compiles a private immutable copy of those source bytes, verifies the compiler's sole source slot, then replaces its temporary map source with the original workspace-relative source before writing and hashing the final map. Unsupported imports, multiple source slots, linked output paths, oversized artifacts, or missing evidence fail without a new sidecar. For each input that reaches safe path preflight, an old sidecar is revoked before processing. An abort or request failure before that point may leave an earlier file on disk, so consumers must always recheck actual source and map bytes rather than trusting file presence. Source text and temporary paths are never stored in the sidecar. Existing builds remain opt-out by default.
 

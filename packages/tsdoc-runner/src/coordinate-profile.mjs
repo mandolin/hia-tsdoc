@@ -39,7 +39,7 @@ export function decodeCoordinateSource(sourceBytes) {
  * @lang zh-CN 将同一源码快照与最终双图实际字节绑定，不把暂存路径或正文写进结果。
  * @lang en Bind one source snapshot to actual final bytes of both maps without writing staged paths or source text.
  * @param {object} input <lang><zh-CN>严格编译已核原始槽位、最终双图和主输入快照。</zh-CN><en>Verified raw slot, final maps and primary-input snapshot from strict compilation.</en></lang>
- * @returns {object} <lang><zh-CN>`ordinary-source-map-coordinate-profile@1.0.0` 侧载。</zh-CN><en>`ordinary-source-map-coordinate-profile@0.1.0-draft` sidecar.</en></lang>
+ * @returns {object} <lang><zh-CN>`ordinary-source-map-coordinate-profile@1.0.0` 侧载。</zh-CN><en>`ordinary-source-map-coordinate-profile@1.0.0` sidecar.</en></lang>
  * @throws {TypeError} <lang><zh-CN>内容、身份、隐私或限额证据不完整。</zh-CN><en>Incomplete byte, identity, privacy or size evidence.</en></lang>
  */
 export function createTypeScriptCoordinateProfile(input) {
